@@ -4,6 +4,17 @@ Full-stack ticketing system built with **Django 5 / DRF / Channels / PostgreSQL 
 
 Features atomic seat holds (8-minute expiry, lonely-seat rule, ordered row locks + partial unique indexes, `Idempotency-Key`), pure integer-poisha pricing and tiered refunds, HMAC-SHA256 verified payment webhooks with a fake gateway simulator, live WebSocket seat updates with sequence-gap catch-up, session-based role access control, and fast organizer analytics benchmarked on **200,000 paid bookings**.
 
+## Live Demo
+
+- **Web App (Vercel):** https://live-event-ticketing-self.vercel.app
+- **API & WebSockets (Render):** https://live-ticketing-api.onrender.com/api/health
+- **CI (GitHub Actions):** https://github.com/Rimonok12/live-event-ticketing/actions
+- **Demo Accounts:**
+  - Customer: `customer@demo.local` / `demo1234`
+  - Organizer: `organizer@demo.local` / `demo1234`
+
+> The Render free-tier API sleeps after 15 minutes of inactivity, so the very first request may take 30–45 seconds to wake up.
+
 ---
 
 ## Quick Start (Docker Compose)
@@ -152,7 +163,6 @@ I chose **Django database-backed sessions** with `HttpOnly`, `SameSite=Lax` cook
   - Ordering locks at `Row` granularity guarantees zero deadlocks and prevents the concurrent lonely-seat race (`C1`), at the cost of lower write concurrency within the same physical row. For normal concert rows (10–20 seats), row transactions hold locks for only a few milliseconds.
   - Pre-aggregating `business_day` inside a CTE executes in `12.5 ms` on 200K rows (`PERFORMANCE.md`); at tens of millions of rows a materialized daily rollup table would be preferred.
 - **Unfinished / Optional items:**
-  - Waiting list bonus feature (not built; core parts A–G and CI workflow prioritized).
-  - Live hosted demo URL (not deployed; runs fully locally).
-  - Docker Compose runtime boot was not executed on this machine because Docker CLI is absent here; all tests and live browser checks ran on native PostgreSQL 16 + Redis 8.
+  - Waiting list bonus feature (not built; core parts A–G, CI workflow, and live demo prioritized).
+  - Docker Compose runtime boot was not executed on this machine because Docker CLI is absent here; all tests and live browser checks ran on native PostgreSQL 16 + Redis 8 and Ubuntu CI.
 - **Actual hours spent:** ~9 hours across schema/concurrency engine, pricing/refunds, webhooks/worker, Next.js UI/accessibility, 200K benchmark, testing, and documentation.
