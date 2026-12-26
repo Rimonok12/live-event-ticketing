@@ -146,10 +146,10 @@ def health(request):
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def auth_me(request):
-    get_token(request._request)
+    csrf_token = get_token(request._request)
     if request.user is None or not request.user.is_authenticated:
-        return Response({"user": None, "server_time": clock.now().isoformat()})
-    return Response({"user": _serialize_user(request.user), "server_time": clock.now().isoformat()})
+        return Response({"user": None, "csrf_token": csrf_token, "server_time": clock.now().isoformat()})
+    return Response({"user": _serialize_user(request.user), "csrf_token": csrf_token, "server_time": clock.now().isoformat()})
 
 
 @api_view(["POST"])
@@ -161,8 +161,8 @@ def auth_login(request):
     if user is None:
         return Response({"error": "Invalid email or password."}, status=status.HTTP_401_UNAUTHORIZED)
     login(request._request, user)
-    get_token(request._request)
-    return Response({"user": _serialize_user(user)})
+    csrf_token = get_token(request._request)
+    return Response({"user": _serialize_user(user), "csrf_token": csrf_token})
 
 
 @api_view(["POST"])
@@ -180,8 +180,8 @@ def auth_register(request):
         return Response({"error": "An account with this email already exists."}, status=status.HTTP_409_CONFLICT)
     user = User.objects.create_user(email=email, password=password, full_name=full_name, role=User.Role.CUSTOMER)
     login(request._request, user)
-    get_token(request._request)
-    return Response({"user": _serialize_user(user)}, status=status.HTTP_201_CREATED)
+    csrf_token = get_token(request._request)
+    return Response({"user": _serialize_user(user), "csrf_token": csrf_token}, status=status.HTTP_201_CREATED)
 
 
 @api_view(["POST"])

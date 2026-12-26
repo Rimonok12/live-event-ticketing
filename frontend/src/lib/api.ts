@@ -19,6 +19,14 @@ export const API_BASE =
 export const WS_BASE =
   process.env.NEXT_PUBLIC_WS_BASE_URL?.replace(/\/$/, "") || "ws://localhost:8000";
 
+let memoryCsrfToken: string | null = null;
+
+function setCsrfToken(token?: string | null) {
+  if (typeof token === "string" && token.length > 0) {
+    memoryCsrfToken = token;
+  }
+}
+
 function readCookie(name: string): string | null {
   if (typeof document === "undefined") return null;
   const parts = document.cookie.split(";");
@@ -54,7 +62,7 @@ async function request<T>(
     headers.set("Content-Type", "application/json");
   }
   if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
-    const csrf = readCookie("csrftoken");
+    const csrf = memoryCsrfToken || readCookie("csrftoken");
     if (csrf) {
       headers.set("X-CSRFToken", csrf);
     }
@@ -92,15 +100,29 @@ async function request<T>(
 }
 
 export const api = {
-  me: () => request<{ user: AuthUser | null; server_time: string }>("/auth/me"),
-  login: (email: string, password: string) =>
-    request<{ user: AuthUser }>("/auth/login", { method: "POST", json: { email, password } }),
-  register: (email: string, password: string, full_name: string) =>
-    request<{ user: AuthUser }>("/auth/register", {
+  me: async () => {
+    const res = await request<{ user: AuthUser | null; csrf_token?: string; server_time: string }>("/auth/me");
+    setCsrfToken(res.csrf_token);
+    return res;
+  },
+  login: async (email: string, password: string) => {
+    const res = await request<{ user: AuthUser; csrf_token?: string }>("/auth/login", { method: "POST", json: { email, password } });
+    setCsrfToken(res.csrf_token);
+    return res;
+  },
+  register: async (email: string, password: string, full_name: string) => {
+    const res = await request<{ user: AuthUser; csrf_token?: string }>("/auth/register", {
       method: "POST",
       json: { email, password, full_name },
-    }),
-  logout: () => request<{ status: string }>("/auth/logout", { method: "POST" }),
+    });
+    setCsrfToken(res.csrf_token);
+    return res;
+  },
+  logout: async () => {
+    const res = await request<{ status: string }>("/auth/logout", { method: "POST" });
+    memoryCsrfToken = null;
+    return res;
+  },
 
   listEvents: () => request<{ server_time: string; events: EventSummary[] }>("/events"),
   getSeatMap: (eventId: number, sinceSeq?: number) =>
