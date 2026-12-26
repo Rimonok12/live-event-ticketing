@@ -558,7 +558,10 @@ def issue_tickets_for_booking(booking_id: int) -> int:
 
 
 def enqueue_ticket_job(booking_id: int) -> None:
-    """Enqueue ticket job on Redis/RQ; fall back cleanly to inline idempotent call if queue unavailable."""
+    """Enqueue ticket job on Redis/RQ; run inline when RUN_INLINE_TICKETS=1 or queue is unavailable."""
+    if getattr(settings, "RUN_INLINE_TICKETS", False):
+        issue_tickets_for_booking(booking_id)
+        return
     try:
         from .tasks import enqueue_issue_tickets
 
