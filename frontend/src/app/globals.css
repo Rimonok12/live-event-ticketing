@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface-muted: #efece5;
+  --surface-hover: #f3f0e8;
+  --ink: #171614;
+  --ink-secondary: #4e4a44;
+  --ink-muted: #6e6961;
+  --border: #dcd6ca;
+  --border-strong: #bdb4a4;
+
+  --accent: #b8421a;
+  --accent-hover: #9a3513;
+  --accent-soft: #faeae4;
+  --accent-ink: #ffffff;
+
+  --ok: #166534;
+  --ok-bg: #e7f4ec;
+  --ok-border: #86c79c;
+
+  --warn: #92400e;
+  --warn-bg: #fef3dc;
+  --warn-border: #e5b869;
+
+  --danger: #991b1b;
+  --danger-bg: #fdecec;
+  --danger-border: #e69d9d;
+
+  --seat-available-bg: #eef7f1;
+  --seat-available-border: #2f7d4e;
+  --seat-available-ink: #144327;
+
+  --seat-selected-bg: #b8421a;
+  --seat-selected-border: #822b0d;
+  --seat-selected-ink: #ffffff;
+
+  --seat-held-bg: #fbf0d9;
+  --seat-held-border: #b4690e;
+  --seat-held-ink: #6e3b04;
+
+  --seat-sold-bg: #e5e1d9;
+  --seat-sold-border: #9a9488;
+  --seat-sold-ink: #57534c;
+
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jbmono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root[data-theme="dark"] {
+  --bg: #111110;
+  --surface: #1b1a18;
+  --surface-muted: #24221f;
+  --surface-hover: #282622;
+  --ink: #f4f1eb;
+  --ink-secondary: #cbc5bb;
+  --ink-muted: #9e978d;
+  --border: #302d28;
+  --border-strong: #4b463e;
+
+  --accent: #e06136;
+  --accent-hover: #ee744b;
+  --accent-soft: #3a1f16;
+  --accent-ink: #111110;
+
+  --ok: #7cd89c;
+  --ok-bg: #132c1d;
+  --ok-border: #2c6d45;
+
+  --warn: #f4c16d;
+  --warn-bg: #32240d;
+  --warn-border: #7a561e;
+
+  --danger: #f59c9c;
+  --danger-bg: #351616;
+  --danger-border: #823131;
+
+  --seat-available-bg: #152b1e;
+  --seat-available-border: #4ea36e;
+  --seat-available-ink: #b9ebd0;
+
+  --seat-selected-bg: #e06136;
+  --seat-selected-border: #f59b7c;
+  --seat-selected-ink: #111110;
+
+  --seat-held-bg: #312510;
+  --seat-held-border: #d9932b;
+  --seat-held-ink: #fbd798;
+
+  --seat-sold-bg: #262522;
+  --seat-sold-border: #56524b;
+  --seat-sold-ink: #9c968d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  max-width: 100vw;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pressable {
+  transition: transform 110ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pressable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Tactile diagonal hatch for held seats so state never depends on color alone */
+.seat-held-pattern {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(180, 105, 14, 0.14) 4px,
+    rgba(180, 105, 14, 0.14) 6px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable {
+    transition: none;
+  }
+}
+
+/* Print-clean scrollbar inside horizontal seat grid on 360px phones */
+.seat-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+.seat-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 999px;
+}
+.seat-scroll::-webkit-scrollbar-track {
+  background-color: transparent;
+}
