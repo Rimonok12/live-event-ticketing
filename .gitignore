@@ -17,5 +17,6 @@ next-env.d.ts
 # Env & local state
 .env
 .env.local
+.vercel
 .DS_Store
 *.log
